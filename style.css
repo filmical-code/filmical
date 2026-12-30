@@ -83,10 +83,11 @@ summary::-webkit-details-marker{display:none}
 .shorts>.h{grid-column:1/8}
 .shorts>.intro{grid-column:1/8;font-size:clamp(18px,1.6vw,22px);margin:16px 0 clamp(40px,6vw,88px);color:var(--dim)}
 .shorts article{display:grid;gap:22px;align-content:start}
-.shorts article:nth-of-type(1){grid-column:1/6}
-.shorts article:nth-of-type(2){grid-column:7/13;margin-top:clamp(0px,9vw,150px)}
+.shorts article:nth-of-type(odd){grid-column:1/6}
+.shorts article:nth-of-type(even){grid-column:7/13;margin-top:clamp(0px,9vw,150px)}
 .shorts .poster{aspect-ratio:9/16;overflow:hidden}
-.shorts article:nth-of-type(2) .poster{aspect-ratio:3/4}
+.shorts article:nth-of-type(even) .poster{aspect-ratio:3/4}
+.shorts article:nth-of-type(n+3){margin-top:clamp(72px,9vw,140px)}
 .shorts .poster img{height:100%;object-fit:cover}
 .shorts .meta{margin:8px 0 14px}.shorts .cast{margin-top:14px}
 
@@ -178,7 +179,7 @@ dialog::backdrop{background:#000000f7}
   .film .poster{aspect-ratio:auto}
   .shorts>.h,.shorts>.intro,.shorts article:nth-of-type(n){grid-column:1/-1}
   .shorts article+article{margin-top:72px!important}
-  .shorts article:nth-of-type(1) .poster{width:72%}
+  .shorts article:nth-of-type(odd) .poster{width:72%}
   .adgrid{gap:36px 0}.ad{grid-column:1/-1}
   .s5 .frame,.s7 .frame{height:auto;aspect-ratio:16/9}
   .face{aspect-ratio:4/5}
@@ -189,3 +190,4 @@ dialog::backdrop{background:#000000f7}
   .frame img,.btn,.bar,dialog,.tile.play .frame::after{transition-property:opacity,background-color,display,overlay}
   dialog,dialog[open]{transform:none}
 }
+@media (max-width:360px){nav{gap:0 10px}nav a{white-space:nowrap}.bar .logo img{width:76px;height:auto}}
