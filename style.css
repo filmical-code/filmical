@@ -27,6 +27,9 @@ h3 span{font-weight:400;font-size:.62em;letter-spacing:0;color:var(--dim);margin
 .bar{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px var(--gut);transition:transform 300ms var(--ease-out)}
 .bar::before{content:"";position:absolute;inset:0 0 -40px;background:linear-gradient(#000c,#0000);pointer-events:none;z-index:-1}
 .bar.away:not(:focus-within){transform:translateY(-110%)}
+.bar::before{transition:opacity 200ms ease}nav,.logo img{transition:color 200ms ease,filter 200ms ease}
+/* 첫 화면의 밝은 하늘 위에서는 메뉴를 검게 */
+:is(.live .bar.day,html:not(.live) .bar)::before{opacity:0}:is(.live .bar.day,html:not(.live) .bar) nav{color:#111}:is(.live .bar.day,html:not(.live) .bar) .logo img{filter:brightness(0)}
 .logo img{width:112px}
 nav{display:flex;gap:clamp(4px,2vw,20px)}
 nav a{text-decoration:none;font-weight:500;padding:10px 8px;display:block}
@@ -35,7 +38,7 @@ nav a{text-decoration:none;font-weight:500;padding:10px 8px;display:block}
 .pin{position:relative;height:100vh;height:100svh;overflow:hidden}
 .screen{position:absolute;inset:0}
 .shot{position:absolute;opacity:0;max-width:none;object-fit:cover}
-.shot.full{inset:0;width:100%;height:100%;opacity:1;object-position:50% 38%}
+.shot.full{inset:0;width:100%;height:100%;opacity:1;object-position:48% 100%}
 .slide{position:absolute;left:var(--gut);bottom:clamp(48px,9vh,96px);width:min(42vw,760px);visibility:hidden;opacity:0;transition:opacity 180ms var(--ease-out),visibility 180ms}
 .slide.on{visibility:visible;opacity:1;transition-duration:420ms}
 .slide h2{font-size:clamp(36px,6.2vw,104px);line-height:1.05;margin:.12em 0 .3em;letter-spacing:-.04em}
@@ -43,13 +46,14 @@ nav a{text-decoration:none;font-weight:500;padding:10px 8px;display:block}
 .slide .line{color:#cfcbc6;max-width:26em}
 .more{display:inline-block;margin-top:18px;padding:8px 0;font-weight:600}
 .hero{width:auto;right:var(--gut)}
-.hero h1{font-size:clamp(88px,19vw,300px);line-height:.92;letter-spacing:-.06em;margin-left:-.05em;font-weight:800}
+.hero h1{font-size:clamp(88px,min(13.6vw,24vh),300px);line-height:.92;letter-spacing:-.06em;margin-left:-.05em;font-weight:800}
 .role{font-size:clamp(20px,2.2vw,32px);font-weight:600;margin-top:.7em}
 .still{position:absolute;right:0;bottom:.3em;font-size:14px;text-shadow:0 1px 12px #0008}
-.stage .pin::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#0000,#0009);opacity:var(--shade,1);pointer-events:none}
+.stage .pin::after{content:"";position:absolute;inset:58% 0 0;background:linear-gradient(#0000,#0008 70%);opacity:var(--shade,1);pointer-events:none}
 .pin .slide{z-index:1}
 .live .stage{height:calc(100svh + 5*95vh)}
 .live .pin{position:sticky;top:0}
+html:not(.live) .bar{position:absolute}
 html:not(.live) article.slide{display:none}
 
 /* films */
@@ -167,7 +171,6 @@ dialog::backdrop{background:#000000f7}
   .slide .line{font-size:15px;line-height:1.55}.more{margin-top:6px}
   .hero{bottom:40px}.still{position:static;margin-top:18px;opacity:.85}
   .hero h1{font-size:29vw}
-  .shot.full{object-position:67% 50%}
   .live .stage{height:calc(100svh + 5*75vh)}
   .lead,.mvt,section.about{grid-template-columns:minmax(0,1fr)}
   .mvt .h{grid-row:auto}

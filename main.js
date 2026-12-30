@@ -4,7 +4,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
   /* ---------- 대표작 스크린: 스크롤에 따라 화면 비율(마스킹)이 바뀝니다 ---------- */
-  const stage = $('.stage'), pin = $('.pin'), screen = $('.screen');
+  const bar = $('.bar'), stage = $('.stage'), pin = $('.pin'), screen = $('.screen');
   const shots = $$('.shot'), slides = $$('.slide');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -44,6 +44,7 @@
     const x = q('x'), y = q('y'), w = q('w'), h = q('h');
     screen.style.clipPath = `inset(${y}px ${W - x - w}px ${H - y - h}px ${x}px)`;
     shots.forEach((s, k) => s.style.opacity = k === i ? 1 - (f === 1) : k === i + 1 ? f : 0);
+    bar.classList.toggle('day', !i && m < .04);
     pin.style.setProperty('--shade', i ? 0 : 1 - m);
     const n = t > .5 ? i + 1 : i, hide = t > .22 && t < .7;
     if (n !== now || hide !== pin.hide) {
@@ -66,7 +67,7 @@
   setup();
 
   /* ---------- 메뉴: 아래로 읽는 동안 비켜 있다가 위로 올리면 나타납니다 ---------- */
-  const bar = $('.bar'); let last = scrollY;
+  let last = scrollY;
   addEventListener('scroll', () => {
     const y = scrollY;
     if (Math.abs(y - last) < 8) return;
