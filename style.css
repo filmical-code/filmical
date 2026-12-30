@@ -191,3 +191,4 @@ dialog::backdrop{background:#000000f7}
   dialog,dialog[open]{transform:none}
 }
 @media (max-width:360px){nav{gap:0 10px}nav a{white-space:nowrap}.bar .logo img{width:76px;height:auto}}
+.more-mv{padding:clamp(40px,5vw,72px) var(--gut) 0}
