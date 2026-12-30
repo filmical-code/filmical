@@ -75,10 +75,14 @@
   }, { passive: true });
 
   /* ---------- 영상 재생창 ---------- */
-  const dlg = $('#player'), frame = $('iframe', dlg), tabs = $('#tabs'), out = $('#out'), box = $('.box');
+  const dlg = $('#player'), frame = $('iframe', dlg), tabs = $('#tabs'), out = $('#out'), box = $('.box'), go = $('#go');
   function play(v, btn) {
-    frame.src = v.embed + '?autoplay=1&rel=0';
-    out.href = v.url; out.textContent = v.site + '에서 보기';
+    // embed 주소가 없는 영상(연령 제한 등)은 원래 사이트에서 열도록 안내합니다
+    const inside = !!v.embed;
+    frame.hidden = !inside; go.hidden = inside; out.hidden = !inside;
+    if (inside) frame.src = v.embed + '?autoplay=1&rel=0'; else frame.removeAttribute('src');
+    out.href = go.href = v.url;
+    out.textContent = go.textContent = v.site + '에서 보기';
     $$('button', tabs).forEach(b => b.setAttribute('aria-pressed', b === btn));
   }
   document.addEventListener('click', ev => {
