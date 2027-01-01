@@ -222,3 +222,7 @@ dialog::backdrop{background:#000000f7}
 @media(max-width:760px){.sw.in{margin-top:10px}.hero .still{position:absolute;right:0;bottom:.75em;margin:0}.dark .slide:not(.hero) h2{font-size:clamp(30px,9vw,42px)}}
 @media(max-width:380px){.hero .still{position:static;margin-top:8px}}
 .alt{display:flex;flex-wrap:wrap;gap:0 28px}
+/* 세로 숏폼 광고: 스틸을 나란히 */
+.reel .frame{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;aspect-ratio:auto;background:none}
+.reel .frame img{aspect-ratio:9/16;height:auto}
+@media(max-width:760px){.reel .frame{grid-template-columns:repeat(2,1fr)}.reel .frame img{aspect-ratio:4/5}}
