@@ -3,77 +3,63 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  /* ---------- 대표작 스크린: 스크롤에 따라 화면 비율(마스킹)이 바뀝니다 ---------- */
-  const bar = $('.bar'), stage = $('.stage'), pin = $('.pin'), screen = $('.screen');
-  const shots = $$('.shot'), slides = $$('.slide');
+  /* ---------- 제목 카드: 스크롤하면 작품이 컷으로 바뀝니다 ---------- */
+  const bar = $('.bar'), stage = $('.stage'), pin = $('.pin'), cards = $$('.card'), marks = $$('.mark');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
-  // 대표작이 몇 번째인지 알려주는 표시
-  const total = shots.length - 1, prog = document.createElement('div');
-  prog.className = 'prog'; prog.setAttribute('aria-hidden', 'true');
-  prog.innerHTML = '<b></b>' + '<i></i>'.repeat(total);
-  pin.append(prog);
-  const count = $('b', prog), marks = $$('i', prog);
-  let rects = [], W = 0, H = 0, now = -1, queued = false;
-
-  function measure() {
-    W = pin.clientWidth; H = pin.clientHeight;
-    const phone = W <= 760, gut = clamp(W * .05, 20, 80);
-    rects = shots.map((img, i) => {
-      if (!i) return { x: 0, y: 0, w: W, h: H };
-      const r = +img.dataset.r;
-      const maxW = phone ? W - gut * 2 : W * .48, maxH = phone ? H * .5 : H * .82;
-      const w = Math.min(maxW, maxH * r), h = w / r;
-      const x = phone ? gut : W - gut - w;
-      const y = phone ? 76 + (maxH - h) / 2 : (H - h) / 2 + 16;
-      Object.assign(img.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-      return { x, y, w, h };
-    });
-  }
+  let now = -1, queued = false;
+  const day = stage.classList.contains('day');
 
   function draw() {
     queued = false;
     if (!root.classList.contains('live')) return;
-    const span = stage.offsetHeight - H;
-    const top = stage.getBoundingClientRect().top;
-    if (top < -span - H) return;
-    const p = clamp(-top / span) * (shots.length - 1);
-    const i = Math.min(shots.length - 2, Math.floor(p));
-    // 각 작품에서 잠시 머문 뒤 다음 화면으로 넘어갑니다
-    const t = clamp((p - i - .25) / .6);
-    const a = rects[i], b = rects[i + 1], opens = b.w > a.w * 1.05;
-    // 좁아질 때는 마스킹이 먼저, 넓어질 때는 그림이 먼저 바뀝니다
-    const m = ease(opens ? clamp((t - .3) / .7) : clamp(t / .7));
-    const f = opens ? clamp(t / .35) : clamp((t - .55) / .4);
-    const q = k => a[k] + (b[k] - a[k]) * m;
-    const x = q('x'), y = q('y'), w = q('w'), h = q('h');
-    screen.style.clipPath = `inset(${y}px ${W - x - w}px ${H - y - h}px ${x}px)`;
-    shots.forEach((s, k) => s.style.opacity = k === i ? 1 - (f === 1) : k === i + 1 ? f : 0);
-    bar.classList.toggle('day', !i && m < .04);
-    pin.style.setProperty('--shade', i ? 0 : 1 - m);
-    const n = t > .5 ? i + 1 : i, hide = t > .22 && t < .7;
-    // 작품 k가 보이는 구간(k - .45부터 k + .55까지)만큼 k번째 칸이 찹니다
-    marks.forEach((el, k) => el.style.setProperty('--f', clamp((p - k - .55) / (k === total - 1 ? .45 : 1)).toFixed(3)));
-    if (n !== now || hide !== pin.hide) {
-      now = n; pin.hide = hide;
-      prog.classList.toggle('on', n > 0); if (n) count.textContent = n + ' / ' + total;
-      slides.forEach((s, k) => s.classList.toggle('on', k === n && !hide));
+    const H = pin.clientHeight, step = (stage.offsetHeight - H) / (cards.length - 1);
+    const y = -stage.getBoundingClientRect().top;
+    if (y > stage.offsetHeight) return;
+    const p = Math.max(0, y / step), i = Math.min(cards.length - 1, Math.round(p));
+    // 머무는 동안 화면이 아주 천천히 다가갑니다
+    cards[i].style.setProperty('--push', (1 + Math.min(1, Math.max(0, p - i + .5)) * .07).toFixed(4));
+    if (i !== now) {
+      now = i;
+      cards.forEach((c, k) => { c.classList.toggle('on', k === i); c.inert = k !== i; });
+      bar.classList.toggle('day', day && !i);
+      marks[0].disabled = !i;
     }
   }
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
-
+  function go2(d) {
+    const top = stage.getBoundingClientRect().top + scrollY, step = (stage.offsetHeight - pin.clientHeight) / (cards.length - 1);
+    const n = now + d;
+    scrollTo({ top: n < cards.length ? top + step * Math.max(0, n) : top + stage.offsetHeight, behavior: 'instant' });
+  }
+  marks[0].addEventListener('click', () => go2(-1));
+  marks[1].addEventListener('click', () => go2(1));
   function setup() {
-    root.classList.toggle('live', !calm.matches);
-    if (calm.matches) {
-      screen.style.clipPath = ''; pin.style.removeProperty('--shade'); shots.forEach(s => s.style.opacity = '');
-      slides.forEach((s, k) => s.classList.toggle('on', !k)); now = -1; prog.classList.remove('on');
-    } else { measure(); draw(); }
+    const live = !calm.matches;
+    root.classList.toggle('live', live); now = -1;
+    if (live) draw(); else { cards.forEach(c => { c.inert = false; c.classList.add('on'); }); bar.classList.toggle('day', day); }
   }
   addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', setup);
+  addEventListener('resize', ask);
   calm.addEventListener('change', setup);
   setup();
+
+  /* ---------- 오프닝: 처음 열 때 한 번, 대표작 컷을 지나 첫 화면에 도착합니다 ---------- */
+  const cuts = $$('.cut');
+  let seen = false;
+  try { seen = !!sessionStorage.opened; sessionStorage.opened = 1; } catch {}
+  if (!calm.matches && !seen && scrollY < 40 && !location.hash) {
+    const ready = Promise.all(cuts.map(c => c.decode().catch(() => {})));
+    Promise.race([ready.then(() => true), new Promise(r => setTimeout(r, 2500, false))]).then(ok => {
+      if (!ok || scrollY > 40) return;
+      bar.classList.remove('day');
+      let k = 0;
+      (function next() {
+        cuts.forEach((c, j) => c.classList.toggle('on', j === k));
+        if (k++ < cuts.length && scrollY < 40) setTimeout(next, 380);
+        else { cuts.forEach(c => c.remove()); bar.classList.toggle('day', day && !now); }
+      })();
+    });
+  } else cuts.forEach(c => c.remove());
 
   /* ---------- 메뉴: 아래로 읽는 동안 비켜 있다가 위로 올리면 나타납니다 ---------- */
   let last = scrollY;

@@ -1,0 +1,5 @@
+t-ar: Archivo (Copyright The Archivo Project Authors, https://github.com/Omnibus-Type/Archivo)
+t-bagel: Bagel Fat One (Copyright The Bagel Fat Project Authors)
+t-bh: Black Han Sans (Copyright The Black Han Sans Authors)
+t-gas: Gasoek One (Copyright The Gasoek Project Authors)
+모두 SIL Open Font License 1.1. 제목에 쓰는 글자만 남긴 파일입니다. 라이선스 전문은 OFL.txt를 보세요.
