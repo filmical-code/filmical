@@ -9,6 +9,12 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+  // 대표작이 몇 번째인지 알려주는 표시
+  const total = shots.length - 1, prog = document.createElement('div');
+  prog.className = 'prog'; prog.setAttribute('aria-hidden', 'true');
+  prog.innerHTML = '<b></b>' + '<i></i>'.repeat(total);
+  pin.append(prog);
+  const count = $('b', prog), marks = $$('i', prog);
   let rects = [], W = 0, H = 0, now = -1, queued = false;
 
   function measure() {
@@ -47,8 +53,11 @@
     bar.classList.toggle('day', !i && m < .04);
     pin.style.setProperty('--shade', i ? 0 : 1 - m);
     const n = t > .5 ? i + 1 : i, hide = t > .22 && t < .7;
+    // 작품 k가 보이는 구간(k - .45부터 k + .55까지)만큼 k번째 칸이 찹니다
+    marks.forEach((el, k) => el.style.setProperty('--f', clamp((p - k - .55) / (k === total - 1 ? .45 : 1)).toFixed(3)));
     if (n !== now || hide !== pin.hide) {
       now = n; pin.hide = hide;
+      prog.classList.toggle('on', n > 0); if (n) count.textContent = n + ' / ' + total;
       slides.forEach((s, k) => s.classList.toggle('on', k === n && !hide));
     }
   }
@@ -58,7 +67,7 @@
     root.classList.toggle('live', !calm.matches);
     if (calm.matches) {
       screen.style.clipPath = ''; pin.style.removeProperty('--shade'); shots.forEach(s => s.style.opacity = '');
-      slides.forEach((s, k) => s.classList.toggle('on', !k)); now = -1;
+      slides.forEach((s, k) => s.classList.toggle('on', !k)); now = -1; prog.classList.remove('on');
     } else { measure(); draw(); }
   }
   addEventListener('scroll', ask, { passive: true });
@@ -75,12 +84,41 @@
     last = y;
   }, { passive: true });
 
+  /* ---------- 메뉴에 지금 보고 있는 섹션을 표시합니다 ---------- */
+  const menu = $$('nav a'), parts = $$('main > section');
+  let spot = null, due = false;
+  function locate() {
+    due = false;
+    const line = innerHeight * .4, end = scrollY + innerHeight >= root.scrollHeight - 4;
+    const here = end ? parts[parts.length - 1] : parts.findLast(s => s.getBoundingClientRect().top <= line);
+    if (here === spot) return;
+    spot = here;
+    menu.forEach(a => a.hash === '#' + (here && here.id) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  }
+  const look = () => { if (!due) { due = true; requestAnimationFrame(locate); } };
+  addEventListener('scroll', look, { passive: true });
+  addEventListener('resize', look);
+  locate();
+
   /* ---------- 영상 재생창 ---------- */
   const dlg = $('#player'), frame = $('iframe', dlg), tabs = $('#tabs'), out = $('#out'), box = $('.box'), go = $('#go');
+  const wait = document.createElement('div');
+  wait.className = 'wait'; wait.setAttribute('role', 'status');
+  wait.innerHTML = '<p></p><i></i>';
+  box.append(wait);
+  let slow = 0;
+  function loading(on) {
+    clearTimeout(slow);
+    box.classList.toggle('loading', on);
+    $('p', wait).textContent = on ? '영상을 불러오는 중' : '';
+    if (on) slow = setTimeout(() => $('p', wait).textContent = '연결이 느립니다. 아래 링크로도 볼 수 있습니다.', 8000);
+  }
+  frame.addEventListener('load', () => loading(false));
   function play(v, btn) {
     // embed 주소가 없는 영상(연령 제한 등)은 원래 사이트에서 열도록 안내합니다
     const inside = !!v.embed;
     frame.hidden = !inside; go.hidden = inside; out.hidden = !inside;
+    loading(inside);
     if (inside) frame.src = v.embed + (v.embed.includes('?') ? '&' : '?') + 'autoplay=1&rel=0'; else frame.removeAttribute('src');
     out.href = go.href = v.url;
     out.textContent = go.textContent = v.site + '에서 보기';
@@ -104,5 +142,5 @@
   });
   $('.x', dlg).addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => frame.removeAttribute('src'));
+  dlg.addEventListener('close', () => { loading(false); frame.removeAttribute('src'); });
 }
